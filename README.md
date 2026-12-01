@@ -1,41 +1,25 @@
-# Multimodal Large Language Models for Phishing Webpage Detection and Identification: Code repository
+# Phishing screenshot checker (Python + Gemini)
 
-LLM query scripts for GPT, Gemini, and Claude are updated.
-Note that these scripts are not exactly the same as the code in our experiments since we used Jupyter Notebook and Batch API queries to save the cost.
-Prompt message building, image crop and encoding, image and text attachment, API, and response parsing are as is.
+Upload a screenshot, get a verdict with red flags and advice, then ask follow-up questions.
 
-2025 Feb 27<br>
-
----
-
-**NOTE**: The Pre-processed Benign and Phishing webpage dataset is published.<br>
-This dataset includes the Text features from HTML and Screenshots.<br><br>
-
-Thank you for your patience.<br>
-2024 Sep 18<br>
-
-----
-
-Ethical Statement: This work is done for research purposes; the phishing webpages and logos should not be used for any unethical or illegal purpose.
-
-----
-## Research Paper
-
-Lee, J., Lim, P., Hooi, B., Divakaran, D. M. (2024, September). Multimodal Large Language Models for Phishing Webpage Detection and Identification. To appear in the Symposium on Electronic Crime Research (eCrime) 2024.
-
+## Run it
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env        # add your Gemini API key (https://aistudio.google.com)
+uvicorn main:app --reload
 ```
-```
+Open http://127.0.0.1:8000
 
-----
-## Dataset
+## How it works
+- `POST /api/analyze` validates the image, strips metadata, sends it to Gemini with a phishing-analyst
+  system prompt, and returns structured JSON (verdict, confidence, brand, red flags, advice).
+- `POST /api/chat` answers follow-ups using the same image and analysis (held in memory for 30 minutes).
+- Prompt-injection guard: the system prompt tells Gemini that text inside the image is untrusted data.
 
-### Webpage dataset
-Benign webpage samples: ```./data/benign/``` <br>
-Phishing webpage samples: ```./data/phishing/```
-
-### APW (Adversarial Phishing Webpages) dataset
-https://github.com/hihey54/www24_threatAdvPhish
-
-### Adversarial Logo dataset
-Please contact to _jehyun.lee (at) trustwave.com_
-
+## Before you deploy publicly
+- Add rate limiting (e.g. `slowapi`) and a spending cap on your API key.
+- Serve over HTTPS and add a privacy notice (images go to Google's Gemini API).
+- Sessions live in server memory, so use Redis or similar if you run multiple workers.
+- Test with real phishing and legitimate screenshots, and measure false positives and negatives.
+- Cite Lee et al. (eCrime 2024) and check the original repo's license and ethical statement.

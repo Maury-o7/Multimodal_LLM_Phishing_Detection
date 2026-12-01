@@ -1,2 +1,3 @@
-*.py
-*.ipynb
+.env
+__pycache__/
+.venv/
